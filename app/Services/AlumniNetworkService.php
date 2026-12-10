@@ -158,7 +158,7 @@ class AlumniNetworkService
         $synced = 0;
 
         foreach ($items as $item) {
-            if (empty($item['email'])) {
+            if (empty($item['email']) || in_array($item['role'] ?? 'student', ['super_admin', 'admin_program'], true)) {
                 continue;
             }
 

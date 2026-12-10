@@ -32,7 +32,7 @@ class AlumniNetworkController extends Controller
         $recentPosts = $profile ? $profile->posts()->latest()->take(5)->get() : collect();
 
         $networkStats = [
-            'verified_alumni' => AlumniProfile::where('membership_status', 'verified_alumni')->count(),
+            'verified_alumni' => AlumniProfile::nonAdmin()->where('membership_status', 'verified_alumni')->count(),
             'verified_impacts' => ImpactReport::where('verification_status', 'verified')->count(),
             'total_beneficiaries' => (int) ImpactReport::where('verification_status', 'verified')->sum('beneficiaries_count'),
             'articles_count' => ImpactPost::where('post_type', 'article')->count(),
@@ -207,7 +207,7 @@ class AlumniNetworkController extends Controller
             ->pluck('province');
 
         $mapStats = [
-            'alumni' => AlumniProfile::where('membership_status', 'verified_alumni')->count(),
+            'alumni' => AlumniProfile::nonAdmin()->where('membership_status', 'verified_alumni')->count(),
             'activities' => ImpactReport::where('verification_status', 'verified')->count(),
             'projects' => ImpactReport::where('verification_status', 'verified')->where('category', 'environmental_project')->count(),
             'provinces' => $provinces->count(),
@@ -259,7 +259,7 @@ class AlumniNetworkController extends Controller
     public function directory(Request $request)
     {
         $profile = AlumniNetworkService::syncProfileFromSession();
-        $query = AlumniProfile::where('membership_status', 'verified_alumni')->latest('impact_score');
+        $query = AlumniProfile::nonAdmin()->where('membership_status', 'verified_alumni')->latest('impact_score');
 
         if ($q = $request->string('q')->trim()->value()) {
             $query->where(function ($sub) use ($q) {
@@ -424,7 +424,7 @@ class AlumniNetworkController extends Controller
             ->get();
 
         $institutionalStats = [
-            'total_alumni' => AlumniProfile::where('membership_status', 'verified_alumni')->count(),
+            'total_alumni' => AlumniProfile::nonAdmin()->where('membership_status', 'verified_alumni')->count(),
             'pending_reports' => ImpactReport::where('verification_status', 'pending')->count(),
             'verified_reports' => ImpactReport::where('verification_status', 'verified')->count(),
             'taken_down_posts' => ImpactPost::where('moderation_status', 'taken_down')->count(),

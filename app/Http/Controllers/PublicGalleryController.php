@@ -12,7 +12,7 @@ class PublicGalleryController extends Controller
     public function home()
     {
         $stats = [
-            'alumni' => AlumniProfile::where('membership_status', 'verified_alumni')->where('is_public_portfolio', true)->count(),
+            'alumni' => AlumniProfile::nonAdmin()->where('membership_status', 'verified_alumni')->where('is_public_portfolio', true)->count(),
             'stories' => ImpactPost::where('moderation_status', 'published')->count(),
             'projects' => ImpactPost::where('moderation_status', 'published')->whereIn('post_type', ['project', 'research'])->count(),
             'achievements' => ImpactPost::where('moderation_status', 'published')->where('post_type', 'achievement')->count(),
@@ -20,7 +20,7 @@ class PublicGalleryController extends Controller
             'beneficiaries' => (int) ImpactReport::where('verification_status', 'verified')->sum('beneficiaries_count'),
         ];
 
-        $featuredAlumni = AlumniProfile::where('membership_status', 'verified_alumni')
+        $featuredAlumni = AlumniProfile::nonAdmin()->where('membership_status', 'verified_alumni')
             ->where('is_public_portfolio', true)
             ->orderByDesc('is_featured')
             ->orderByDesc('impact_score')
@@ -59,7 +59,7 @@ class PublicGalleryController extends Controller
 
     public function explore(Request $request)
     {
-        $query = AlumniProfile::where('membership_status', 'verified_alumni')
+        $query = AlumniProfile::nonAdmin()->where('membership_status', 'verified_alumni')
             ->where('is_public_portfolio', true)
             ->withCount(['posts' => fn ($q) => $q->where('moderation_status', 'published')]);
 

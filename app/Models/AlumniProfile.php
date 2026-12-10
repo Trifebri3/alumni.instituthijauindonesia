@@ -62,4 +62,11 @@ class AlumniProfile extends Model
     {
         return $this->hasMany(AlumniWarning::class)->latest();
     }
+
+    public function scopeNonAdmin($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('role')->orWhereNotIn('role', ['super_admin', 'admin_program']);
+        });
+    }
 }
