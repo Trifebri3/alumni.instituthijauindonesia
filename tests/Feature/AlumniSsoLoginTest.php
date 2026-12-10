@@ -1,0 +1,254 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class AlumniSsoLoginTest extends TestCase
+{
+    use RefreshDatabase;
+    public function test_login_page_shows_google_sso_and_redirects_to_portal_program_with_alumni_intent(): void
+    {
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('Portal')
+            ->assertSee('Masuk dengan Google')
+            ->assertSee(route('login.google'));
+
+        $this->get(route('login.google'))
+            ->assertRedirect(config('services.master.web_url') . '/auth/google?intended=alumni');
+    }
+
+    public function test_sso_callback_authenticates_alumni_and_renders_dashboard_with_programs_and_certificates(): void
+    {
+        Http::fake([
+            '*/sso/validate' => Http::response([
+                'status' => 'success',
+                'data' => [
+                    'token' => 'sanctum-alumni-token',
+                    'user' => [
+                        'id' => 44,
+                        'name' => 'Dewi Alumni',
+                        'email' => 'dewi@example.com',
+                        'avatar' => 'https://lh3.googleusercontent.com/dewi.jpg',
+                        'role' => 'student',
+                        'roles' => [],
+                        'managed_program_ids' => [],
+                    ],
+                    'programs' => [
+                        [
+                            'program_id' => 12,
+                            'program_name' => 'Sekolah Hijau Angkatan 1',
+                            'program_description' => 'Program unggulan',
+                            'nomor_induk' => 'IHI-044',
+                        ],
+                    ],
+                ],
+            ], 200),
+            '*/alumni/me' => Http::response([
+                'success' => true,
+                'data' => [
+                    'id' => 44,
+                    'name' => 'Dewi Alumni',
+                    'email' => 'dewi@example.com',
+                    'avatar' => 'https://lh3.googleusercontent.com/dewi.jpg',
+                    'role' => 'student',
+                    'roles' => [],
+                    'alumni_profile' => [
+                        'alumni_number' => 'ALM-IHI-2026-044',
+                        'uuid' => 'uuid-alumni-44',
+                        'bio' => 'Aktivis lingkungan',
+                        'photo_url' => null,
+                    ],
+                ],
+            ], 200),
+            '*/alumni/programs' => Http::response([
+                'success' => true,
+                'data' => [
+                    [
+                        'uuid' => 'prog-uuid-1',
+                        'program_name' => 'Sekolah Hijau Angkatan 1',
+                        'year' => '2026',
+                        'extra_info' => null,
+                    ],
+                ],
+            ], 200),
+            '*/alumni/certificates' => Http::response([
+                'success' => true,
+                'data' => [
+                    [
+                        'uuid' => 'cert-uuid-1',
+                        'certificate_number' => 'CERT-IHI-044',
+                        'program_name' => 'Sekolah Hijau Angkatan 1',
+                        'year' => '2026',
+                        'download_url' => 'https://program.instituthijauindonesia.or.id/alumni/certificate/cert-uuid-1/download',
+                        'verification_url' => 'https://program.instituthijauindonesia.or.id/verify-alumni/cert-uuid-1',
+                    ],
+                ],
+            ], 200),
+            '*/user/programs' => Http::response([
+                'status' => 'success',
+                'data' => [
+                    [
+                        'program_id' => 12,
+                        'program_name' => 'Sekolah Hijau Angkatan 1',
+                        'program_description' => 'Program unggulan',
+                        'nomor_induk' => 'IHI-044',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $this->get('/sso/callback?token=' . str_repeat('e', 64))
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHas('api_token', 'sanctum-alumni-token')
+            ->assertSessionHas('user.email', 'dewi@example.com');
+
+        $this->get(route('dashboard'))
+            ->assertStatus(200)
+            ->assertSee('Dewi Alumni')
+            ->assertSee('ALM-IHI-2026-044')
+            ->assertSee('Sekolah Hijau Angkatan 1')
+            ->assertSee('CERT-IHI-044');
+    }
+
+    public function test_email_password_login_and_logout_work_with_role_display(): void
+    {
+        Http::fake([
+            '*/auth/login' => Http::response([
+                'status' => 'success',
+                'data' => [
+                    'token' => 'sanctum-superadmin-alumni',
+                    'user' => [
+                        'id' => 1,
+                        'name' => 'Super Admin IHI',
+                        'email' => 'super@example.com',
+                        'avatar' => null,
+                        'role' => 'super_admin',
+                        'roles' => ['Super Admin'],
+                        'managed_program_ids' => [],
+                    ],
+                    'programs' => [],
+                ],
+            ], 200),
+            '*/alumni/me' => Http::response([
+                'success' => true,
+                'data' => [
+                    'id' => 1,
+                    'name' => 'Super Admin IHI',
+                    'email' => 'super@example.com',
+                    'avatar' => null,
+                    'role' => 'super_admin',
+                    'roles' => ['Super Admin'],
+                    'alumni_profile' => null,
+                ],
+            ], 200),
+            '*/alumni/programs' => Http::response(['success' => true, 'data' => []], 200),
+            '*/alumni/certificates' => Http::response(['success' => true, 'data' => []], 200),
+            '*/user/programs' => Http::response(['status' => 'success', 'data' => []], 200),
+        ]);
+
+        $this->post(route('login.process'), [
+            'email' => 'super@example.com',
+            'password' => 'password123',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->get(route('dashboard'))
+            ->assertStatus(200)
+            ->assertSee('Super Admin')
+            ->assertSee('Super Admin IHI');
+
+        $this->post(route('logout'))
+            ->assertRedirect(route('login'));
+
+        $this->get(route('dashboard'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_sso_callback_rejects_invalid_token(): void
+    {
+        $this->get('/sso/callback?token=invalid')
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error');
+    }
+
+    public function test_non_alumni_without_piagam_is_blocked_from_dashboard(): void
+    {
+        Http::fake([
+            '*/sso/validate' => Http::response([
+                'status' => 'success',
+                'data' => [
+                    'token' => 'non-alumni-token',
+                    'user' => [
+                        'id' => 88,
+                        'name' => 'Calon Peserta',
+                        'email' => 'calon@example.com',
+                        'role' => 'student',
+                        'roles' => [],
+                    ],
+                    'programs' => [],
+                ],
+            ], 200),
+            '*/alumni/me' => Http::response([
+                'success' => true,
+                'data' => [
+                    'id' => 88,
+                    'name' => 'Calon Peserta',
+                    'email' => 'calon@example.com',
+                    'role' => 'student',
+                    'roles' => [],
+                    'has_piagam' => false,
+                    'is_verified_alumni' => false,
+                    'alumni_profile' => null,
+                ],
+            ], 200),
+            '*/alumni/programs' => Http::response(['success' => true, 'data' => []], 200),
+            '*/alumni/certificates' => Http::response(['success' => true, 'data' => []], 200),
+            '*/user/programs' => Http::response(['status' => 'success', 'data' => []], 200),
+        ]);
+
+        $this->get('/sso/callback?token=' . str_repeat('f', 64))
+            ->assertRedirect(route('dashboard'));
+
+        $this->get(route('dashboard'))
+            ->assertStatus(403)
+            ->assertSee('Akses Dashboard Diblokir Sementara');
+
+        $this->get(route('network.feed'))->assertStatus(403);
+        $this->get(route('network.impact-map'))->assertStatus(403);
+    }
+
+    public function test_verified_alumni_can_use_feed_impact_map_directory_opportunities_and_chapters(): void
+    {
+        $this->withSession([
+            'api_token' => 'verified-token',
+            'user' => [
+                'id' => 44,
+                'name' => 'Dewi Alumni',
+                'email' => 'dewi@example.com',
+                'role' => 'student',
+            ],
+            'is_verified_alumni_flag' => true,
+            'has_piagam_flag' => true,
+            'my_programs' => [['program_id' => 12, 'program_name' => 'Green Leadership Indonesia']],
+            'last_synced_at' => now()->timestamp,
+        ]);
+
+        $this->get(route('dashboard'))->assertOk()->assertSee('ALUMNI DIGITAL ID');
+        $this->post(route('network.feed.store'), [
+            'post_type' => 'article',
+            'title' => 'Aksi Zero Waste Bandung',
+            'content' => 'Berhasil mengurangi 500kg sampah plastik.',
+            'hashtags' => 'ZeroWaste,ClimateAction',
+        ])->assertRedirect();
+
+        $this->get(route('network.feed'))->assertOk()->assertSee('Aksi Zero Waste Bandung');
+        $this->get(route('network.impact-map'))->assertOk()->assertSee('INDONESIA ALUMNI IMPACT MAP');
+        $this->get(route('network.directory'))->assertOk()->assertSee('Dewi Alumni');
+        $this->get(route('network.opportunities'))->assertOk()->assertSee('Opportunity Center');
+        $this->get(route('network.chapters'))->assertOk()->assertSee('Alumni Jawa Barat');
+        $this->get(route('network.knowledge'))->assertOk()->assertSee('Aksi Zero Waste Bandung');
+    }
+}
