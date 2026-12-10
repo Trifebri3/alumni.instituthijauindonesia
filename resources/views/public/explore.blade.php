@@ -97,8 +97,9 @@
                                 @endif
                             </div>
 
+                            @php $firstItem = $programs[0] ?? null; @endphp
                             <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                                <span class="text-slate-500">{{ $programs[0]['program_name'] ?? 'Alumni IHI' }}</span>
+                                <span class="text-slate-500">{{ is_array($firstItem) ? ($firstItem['program_name'] ?? 'Alumni IHI') : ($firstItem ?: 'Alumni IHI') }}</span>
                                 <span class="font-bold text-forest-800">{{ $alumni->posts_count ?? 0 }} Karya &rarr;</span>
                             </div>
                         </a>

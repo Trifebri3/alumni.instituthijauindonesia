@@ -38,7 +38,7 @@
                 </div>
                 <div class="flex flex-wrap gap-1">
                     @foreach(array_slice($item->programs_json ?? [], 0, 2) as $prog)
-                        <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 text-[10px] font-bold">{{ $prog }}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 text-[10px] font-bold">{{ is_array($prog) ? ($prog['program_name'] ?? 'Program IHI') : $prog }}</span>
                     @endforeach
                 </div>
             </div>

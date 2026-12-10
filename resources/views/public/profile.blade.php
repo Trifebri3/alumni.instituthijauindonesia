@@ -88,12 +88,12 @@
                         <div class="space-y-2.5">
                             @foreach($programs as $prog)
                                 <div class="p-3 rounded-xl bg-forest-50 border border-forest-100">
-                                    <div class="text-sm font-bold text-forest-900">{{ $prog['program_name'] ?? 'Program IHI' }}</div>
+                                    <div class="text-sm font-bold text-forest-900">{{ is_array($prog) ? ($prog['program_name'] ?? 'Program IHI') : $prog }}</div>
                                     <div class="flex flex-wrap items-center gap-2 mt-1">
-                                        @if(!empty($prog['nomor_induk']))
+                                        @if(is_array($prog) && !empty($prog['nomor_induk']))
                                             <span class="px-2 py-0.5 rounded bg-white border border-forest-200 font-mono text-[11px] font-bold text-forest-800">NIP: {{ $prog['nomor_induk'] }}</span>
                                         @endif
-                                        @if(!empty($prog['batch']))
+                                        @if(is_array($prog) && !empty($prog['batch']))
                                             <span class="text-xs text-forest-700">Angkatan {{ $prog['batch'] }}</span>
                                         @endif
                                     </div>

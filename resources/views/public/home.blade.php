@@ -92,8 +92,9 @@
                         @php
                             $slugOrId = $alumni->slug ?: $alumni->id;
                             $programs = is_array($alumni->programs_json) ? $alumni->programs_json : [];
-                            $firstProgram = $programs[0]['program_name'] ?? 'Alumni IHI';
-                            $batch = $programs[0]['batch'] ?? null;
+                            $firstItem = $programs[0] ?? null;
+                            $firstProgram = is_array($firstItem) ? ($firstItem['program_name'] ?? 'Alumni IHI') : ($firstItem ?: 'Alumni IHI');
+                            $batch = is_array($firstItem) ? ($firstItem['batch'] ?? null) : null;
                         @endphp
                         <a href="{{ route('public.profile', $slugOrId) }}" class="group bg-white rounded-2xl border border-slate-200/90 p-6 hover:border-forest-500/50 hover:shadow-xl hover:shadow-forest-900/5 transition flex flex-col justify-between">
                             <div>
