@@ -67,6 +67,7 @@ Route::middleware([CheckAlumniSession::class, EnsureVerifiedAlumni::class])->gro
     Route::post('/admin/alumni/{alumni}/status', [AlumniNetworkController::class, 'updateMembershipStatus'])->name('network.admin.alumni.status');
     Route::post('/admin/alumni/{alumni}/featured', [AlumniNetworkController::class, 'toggleFeaturedAlumni'])->name('network.admin.alumni.featured');
     Route::post('/admin/posts/{post}/featured', [AlumniNetworkController::class, 'toggleFeaturedPost'])->name('network.admin.post.featured');
+    Route::post('/admin/alumni/sync-program', [AlumniNetworkController::class, 'syncFromProgram'])->name('network.admin.alumni.sync');
 });
 
 // Public Alumni Portfolio (slug or numeric ID, placed after protected /alumni/{alumni}/follow)

@@ -132,4 +132,76 @@ class AlumniNetworkService
             AlumniChapter::create($ch);
         }
     }
+
+    public static function syncAllFromProgram(): array
+    {
+        $apiUrl = rtrim((string) config('services.master.api_url'), '/');
+        $headers = array_filter([
+            'X-ALUMNI-CLIENT-KEY' => config('services.master.alumni_client_key'),
+            'X-LMS-API-KEY' => config('services.master.api_key'),
+            'Accept' => 'application/json',
+        ]);
+
+        $response = \Illuminate\Support\Facades\Http::timeout(25)
+            ->withHeaders($headers)
+            ->get($apiUrl . '/alumni/directory-sync');
+
+        if (! $response->successful()) {
+            return [
+                'success' => false,
+                'synced' => 0,
+                'message' => 'Gagal menghubungi API Program (' . $response->status() . ')',
+            ];
+        }
+
+        $items = $response->json('data', []);
+        $synced = 0;
+
+        foreach ($items as $item) {
+            if (empty($item['email'])) {
+                continue;
+            }
+
+            $profile = AlumniProfile::firstOrNew(['email' => $item['email']]);
+            $profile->master_user_id = $item['master_user_id'] ?? $profile->master_user_id;
+            $profile->name = $item['name'] ?? ($profile->name ?: 'Alumni IHI');
+            if (empty($profile->slug)) {
+                $baseSlug = \Illuminate\Support\Str::slug($profile->name) ?: 'alumni';
+                $slug = $baseSlug;
+                $counter = 2;
+                while (AlumniProfile::where('slug', $slug)->where('id', '!=', $profile->id ?? 0)->exists()) {
+                    $slug = $baseSlug . '-' . $counter++;
+                }
+                $profile->slug = $slug;
+            }
+            $profile->avatar_url = $item['avatar'] ?? $profile->avatar_url;
+            $profile->role = $item['role'] ?? ($profile->role ?: 'student');
+            if (! in_array($profile->membership_status, ['suspended', 'alumni_inactive'], true)) {
+                $profile->membership_status = 'verified_alumni';
+            }
+            if (! empty($item['alumni_number'])) {
+                $profile->alumni_number = $item['alumni_number'];
+            } elseif (empty($profile->alumni_number)) {
+                $nextNum = (AlumniProfile::max('id') ?? 0) + 1;
+                $profile->alumni_number = sprintf('IHI-%s-%04d', now()->format('Y'), $nextNum);
+            }
+            $profile->bio = $profile->bio ?: ($item['bio'] ?? null);
+            $profile->province = $profile->province ?: ($item['province'] ?? null);
+            $profile->city = $profile->city ?: ($item['city'] ?? null);
+            $profile->profession = $profile->profession ?: ($item['profession'] ?? null);
+            $profile->organization = $profile->organization ?: ($item['organization'] ?? null);
+            $profile->programs_json = ! empty($item['programs']) ? $item['programs'] : ($profile->programs_json ?? []);
+            $profile->is_public_portfolio = $profile->exists ? $profile->is_public_portfolio : true;
+            $profile->save();
+
+            self::recomputeEmblemsAndScore($profile);
+            $synced++;
+        }
+
+        return [
+            'success' => true,
+            'synced' => $synced,
+            'message' => "Berhasil menyinkronkan {$synced} akun alumni terverifikasi dari Portal Program.",
+        ];
+    }
 }

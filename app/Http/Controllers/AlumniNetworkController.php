@@ -541,4 +541,14 @@ class AlumniNetworkController extends Controller
 
         return back()->with('success', 'Status Featured Story berhasil diperbarui.');
     }
+
+    public function syncFromProgram()
+    {
+        $user = Session::get('user', []);
+        abort_unless(in_array($user['role'] ?? 'student', ['super_admin', 'admin_program'], true), 403);
+
+        $result = AlumniNetworkService::syncAllFromProgram();
+
+        return back()->with($result['success'] ? 'success' : 'error', $result['message']);
+    }
 }

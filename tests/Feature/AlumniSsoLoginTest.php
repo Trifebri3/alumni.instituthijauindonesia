@@ -356,4 +356,49 @@ class AlumniSsoLoginTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Nadia Lestari');
         $this->get('/impact-map')->assertOk()->assertSee('Instalasi Microgrid Surya Komunal Pesisir');
     }
+
+    public function test_admin_can_bulk_sync_all_verified_alumni_from_program_api(): void
+    {
+        Http::fake([
+            '*/alumni/directory-sync' => Http::response([
+                'success' => true,
+                'count' => 2,
+                'data' => [
+                    [
+                        'master_user_id' => 501,
+                        'name' => 'Budi Alumni Program',
+                        'email' => 'budi.alumni@example.com',
+                        'avatar' => 'https://example.com/budi.jpg',
+                        'role' => 'student',
+                        'alumni_number' => 'IHI-2026-0501',
+                        'province' => 'Jawa Timur',
+                        'city' => 'Surabaya',
+                        'programs' => [['program_id' => 1, 'program_name' => 'Green Leadership Indonesia', 'batch' => '2026']],
+                    ],
+                    [
+                        'master_user_id' => 502,
+                        'name' => 'Rina Alumni Program',
+                        'email' => 'rina.alumni@example.com',
+                        'avatar' => null,
+                        'role' => 'student',
+                        'alumni_number' => 'IHI-2026-0502',
+                        'province' => 'Bali',
+                        'city' => 'Denpasar',
+                        'programs' => [['program_id' => 2, 'program_name' => 'Youth Climate Innovation Lab', 'batch' => '2026']],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $this->withSession([
+            'api_token' => 'super-admin-token',
+            'user' => ['id' => 1, 'name' => 'Super Admin', 'email' => 'dti@instituthijauindonesia.or.id', 'role' => 'super_admin'],
+            'is_verified_alumni_flag' => true,
+            'last_synced_at' => now()->timestamp,
+        ]);
+
+        $this->post(route('network.admin.alumni.sync'))->assertRedirect();
+        $this->assertDatabaseHas('alumni_profiles', ['email' => 'budi.alumni@example.com', 'city' => 'Surabaya', 'membership_status' => 'verified_alumni']);
+        $this->assertDatabaseHas('alumni_profiles', ['email' => 'rina.alumni@example.com', 'province' => 'Bali', 'membership_status' => 'verified_alumni']);
+    }
 }

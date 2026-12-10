@@ -13,8 +13,16 @@
             {{ $isSuperAdmin ? 'Pusat Kendali & Monitoring Alumni Platform' : 'Meja Moderasi, ACC Konten & Teguran Alumni' }}
         </h1>
     </div>
-    <div class="text-xs text-emerald-200 font-semibold">
-        {{ now()->format('d M Y H:i') }} WIB
+    <div class="flex flex-col sm:items-end gap-2">
+        <div class="text-xs text-emerald-200 font-semibold">
+            {{ now()->format('d M Y H:i') }} WIB
+        </div>
+        <form action="{{ route('network.admin.alumni.sync') }}" method="POST">
+            @csrf
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer transition shadow-sm">
+                Sync Semua Alumni dari Program
+            </button>
+        </form>
     </div>
 </div>
 
