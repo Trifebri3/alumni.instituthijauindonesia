@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('name');
             $table->string('alumni_number')->nullable()->index();
-            $table->string('avatar_url')->nullable();
+            $table->text('avatar_url')->nullable();
             $table->string('role', 40)->default('student');
             $table->string('membership_status', 40)->default('verified_alumni');
             $table->string('headline')->nullable();
