@@ -59,12 +59,8 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between gap-4 py-3">
                 {{-- Brand --}}
-                <a href="{{ route('public.home') }}" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
-                    <img src="{{ asset('logo.webp') }}" alt="Logo Institut Hijau Indonesia" class="h-9 w-auto object-contain shrink-0">
-                    <div class="leading-tight">
-                        <span class="block text-[10px] font-bold uppercase tracking-[0.16em] text-sage-600">Institut Hijau Indonesia</span>
-                        <span class="block text-sm font-extrabold tracking-tight text-forest-900">Alumni Impact Gallery</span>
-                    </div>
+                <a href="{{ route('public.home') }}" class="flex items-center shrink-0 group" title="Alumni Impact Gallery — Institut Hijau Indonesia">
+                    <img src="{{ asset('logo.webp') }}" alt="Logo Institut Hijau Indonesia" class="h-10 w-auto object-contain shrink-0">
                 </a>
 
                 {{-- Desktop Navigation --}}
