@@ -300,8 +300,8 @@ class AlumniSsoLoginTest extends TestCase
             'membership_status' => 'verified_alumni',
             'is_featured' => true,
             'alumni_number' => 'IHI-2026-0099',
-            'program_history' => [['program_name' => 'Green Leadership Indonesia', 'batch' => '2026']],
-            'skills' => ['AI', 'Sustainability'],
+            'programs_json' => [['program_name' => 'Green Leadership Indonesia', 'batch' => '2026']],
+            'skills_json' => ['AI', 'Sustainability'],
         ]);
 
         $story = \App\Models\ImpactPost::create([
@@ -344,5 +344,16 @@ class AlumniSsoLoginTest extends TestCase
         $this->get('/showcase/' . $story->id)->assertOk()->assertSee('Membangun Ekosistem Digital Hijau');
         $this->get('/showcase/' . $achievement->id)->assertOk()->assertSee('National Green Innovation Award 2026');
         $this->get('/showcase/' . $project->id)->assertOk()->assertSee('Solar Smart Irrigation');
+    }
+
+    public function test_presentation_seeder_populates_dummy_alumni_posts_and_map_reports(): void
+    {
+        $this->seed(\Database\Seeders\AlumniPresentationSeeder::class);
+
+        $this->assertGreaterThanOrEqual(6, \App\Models\AlumniProfile::count());
+        $this->assertGreaterThanOrEqual(8, \App\Models\ImpactPost::count());
+        $this->assertGreaterThanOrEqual(6, \App\Models\ImpactReport::where('verification_status', 'verified')->count());
+        $this->get('/')->assertOk()->assertSee('Nadia Lestari');
+        $this->get('/impact-map')->assertOk()->assertSee('Instalasi Microgrid Surya Komunal Pesisir');
     }
 }

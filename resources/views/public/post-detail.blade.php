@@ -76,9 +76,9 @@
                 </div>
             @endif
 
-            @if(!empty($post->hashtags) && is_array($post->hashtags))
+            @if(!empty($post->hashtags_json) && is_array($post->hashtags_json))
                 <div class="mt-8 flex flex-wrap gap-2">
-                    @foreach($post->hashtags as $tag)
+                    @foreach($post->hashtags_json as $tag)
                         <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">#{{ ltrim($tag, '#') }}</span>
                     @endforeach
                 </div>

@@ -63,8 +63,8 @@
                     @foreach($alumniList as $alumni)
                         @php
                             $slugOrId = $alumni->slug ?: $alumni->id;
-                            $programs = is_array($alumni->program_history) ? $alumni->program_history : [];
-                            $skills = is_array($alumni->skills) ? array_slice($alumni->skills, 0, 3) : [];
+                            $programs = is_array($alumni->programs_json) ? $alumni->programs_json : [];
+                            $skills = is_array($alumni->skills_json) ? array_slice($alumni->skills_json, 0, 3) : [];
                         @endphp
                         <a href="{{ route('public.profile', $slugOrId) }}" class="group bg-white rounded-2xl border border-slate-200 p-6 hover:border-forest-600/50 hover:shadow-lg transition flex flex-col justify-between">
                             <div>

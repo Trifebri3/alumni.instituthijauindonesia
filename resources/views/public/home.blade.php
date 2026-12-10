@@ -91,7 +91,7 @@
                     @foreach($featuredAlumni as $alumni)
                         @php
                             $slugOrId = $alumni->slug ?: $alumni->id;
-                            $programs = is_array($alumni->program_history) ? $alumni->program_history : [];
+                            $programs = is_array($alumni->programs_json) ? $alumni->programs_json : [];
                             $firstProgram = $programs[0]['program_name'] ?? 'Alumni IHI';
                             $batch = $programs[0]['batch'] ?? null;
                         @endphp

@@ -4,8 +4,8 @@
 
 @section('content')
     @php
-        $programs = is_array($alumni->program_history) ? $alumni->program_history : [];
-        $skills = is_array($alumni->skills) ? $alumni->skills : [];
+        $programs = is_array($alumni->programs_json) ? $alumni->programs_json : [];
+        $skills = is_array($alumni->skills_json) ? $alumni->skills_json : [];
         $posts = $alumni->posts ?? collect();
         $achievements = $posts->where('post_type', 'achievement');
         $projects = $posts->whereIn('post_type', ['project', 'innovation']);
@@ -42,8 +42,8 @@
                         @if($alumni->city || $alumni->province)
                             <span>{{ $alumni->city ? $alumni->city . ', ' : '' }}{{ $alumni->province }}</span>
                         @endif
-                        @if($alumni->current_organization)
-                            <span>&bull; {{ $alumni->current_role ? $alumni->current_role . ' di ' : '' }}{{ $alumni->current_organization }}</span>
+                        @if($alumni->organization || $alumni->profession)
+                            <span>&bull; {{ $alumni->profession ? $alumni->profession . ($alumni->organization ? ' di ' : '') : '' }}{{ $alumni->organization }}</span>
                         @endif
                     </div>
                 </div>
@@ -81,7 +81,7 @@
 
                 <div class="bg-white rounded-2xl border border-slate-200 p-6">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-sage-600 mb-3">Program History &amp; Emblems</h2>
-                    @php $emblems = collect($alumni->emblems ?? []); @endphp
+                    @php $emblems = collect($alumni->emblems_json ?? []); @endphp
                     @if(empty($programs) && $emblems->isEmpty())
                         <p class="text-sm text-slate-500">Anggota Terverifikasi Institut Hijau Indonesia.</p>
                     @else
