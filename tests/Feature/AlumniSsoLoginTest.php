@@ -250,5 +250,40 @@ class AlumniSsoLoginTest extends TestCase
         $this->get(route('network.opportunities'))->assertOk()->assertSee('Opportunity Center');
         $this->get(route('network.chapters'))->assertOk()->assertSee('Alumni Jawa Barat');
         $this->get(route('network.knowledge'))->assertOk()->assertSee('Aksi Zero Waste Bandung');
+
+        // User biasa tidak bisa akses meja admin
+        $this->get(route('network.admin'))->assertStatus(403);
+
+        // Admin Program bisa ACC laporan dampak, takedown postingan, & kirim teguran, tapi tidak bisa ubah status keanggotaan (Super Admin only)
+        $post = \App\Models\ImpactPost::first();
+        $alumniProfile = \App\Models\AlumniProfile::where('email', 'dewi@example.com')->first();
+
+        $this->withSession([
+            'api_token' => 'admin-prog-token',
+            'user' => ['id' => 10, 'name' => 'Admin Program', 'email' => 'ap@instituthijauindonesia.or.id', 'role' => 'admin_program'],
+            'is_verified_alumni_flag' => true,
+            'last_synced_at' => now()->timestamp,
+        ]);
+
+        $this->get(route('network.admin'))->assertOk()->assertSee('Moderasi &amp; ACC', false);
+        $this->post(route('network.admin.post.moderate', $post), ['action' => 'takedown', 'reason' => 'Spam'])->assertRedirect();
+        $this->assertDatabaseHas('impact_posts', ['id' => $post->id, 'moderation_status' => 'taken_down']);
+
+        $this->post(route('network.admin.alumni.warn', $alumniProfile), ['severity' => 'sedang', 'reason' => 'Pelanggaran etika'])->assertRedirect();
+        $this->assertDatabaseHas('alumni_warnings', ['alumni_profile_id' => $alumniProfile->id, 'severity' => 'sedang']);
+
+        $this->post(route('network.admin.alumni.status', $alumniProfile), ['membership_status' => 'suspended'])->assertStatus(403);
+
+        // Super Admin bisa management & ubah status keanggotaan keseluruhan platform
+        $this->withSession([
+            'api_token' => 'super-admin-token',
+            'user' => ['id' => 1, 'name' => 'Super Admin', 'email' => 'dti@instituthijauindonesia.or.id', 'role' => 'super_admin'],
+            'is_verified_alumni_flag' => true,
+            'last_synced_at' => now()->timestamp,
+        ]);
+
+        $this->get(route('network.admin'))->assertOk()->assertSee('Management Platform (Super Admin)');
+        $this->post(route('network.admin.alumni.status', $alumniProfile), ['membership_status' => 'under_review'])->assertRedirect();
+        $this->assertDatabaseHas('alumni_profiles', ['id' => $alumniProfile->id, 'membership_status' => 'under_review']);
     }
 }

@@ -12,12 +12,14 @@ class ImpactPost extends Model
         'alumni_profile_id', 'post_type', 'title', 'content', 'category',
         'cover_image_url', 'hashtags_json', 'likes_count', 'comments_count',
         'reposts_count', 'is_featured', 'shared_to_forum',
+        'moderation_status', 'moderation_reason', 'moderated_by', 'moderated_at',
     ];
 
     protected $casts = [
         'hashtags_json' => 'array',
         'is_featured' => 'boolean',
         'shared_to_forum' => 'boolean',
+        'moderated_at' => 'datetime',
     ];
 
     public function author(): BelongsTo

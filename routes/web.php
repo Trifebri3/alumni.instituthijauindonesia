@@ -51,7 +51,10 @@ Route::middleware([CheckAlumniSession::class, EnsureVerifiedAlumni::class])->gro
     // Knowledge & Publication Hub
     Route::get('/knowledge', [AlumniNetworkController::class, 'knowledge'])->name('network.knowledge');
 
-    // Admin Verification & Institutional Analytics
+    // Admin Verification, Moderation, Warnings & Super Admin Platform Management
     Route::get('/admin/impact', [AlumniNetworkController::class, 'adminVerification'])->name('network.admin');
     Route::post('/admin/impact/{report}/verify', [AlumniNetworkController::class, 'verifyReport'])->name('network.admin.verify');
+    Route::post('/admin/posts/{post}/moderate', [AlumniNetworkController::class, 'moderatePost'])->name('network.admin.post.moderate');
+    Route::post('/admin/alumni/{alumni}/warn', [AlumniNetworkController::class, 'warnAlumni'])->name('network.admin.alumni.warn');
+    Route::post('/admin/alumni/{alumni}/status', [AlumniNetworkController::class, 'updateMembershipStatus'])->name('network.admin.alumni.status');
 });

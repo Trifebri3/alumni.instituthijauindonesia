@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AlumniChapter;
 use App\Models\AlumniOpportunity;
 use App\Models\AlumniProfile;
+use App\Models\AlumniWarning;
 use App\Models\ImpactPost;
 use App\Models\ImpactPostComment;
 use App\Models\ImpactPostLike;
@@ -94,6 +95,7 @@ class AlumniNetworkController extends Controller
         $type = $request->string('type')->trim()->value();
 
         $query = ImpactPost::with(['author:id,name,alumni_number,avatar_url,headline,programs_json', 'comments.author:id,name,avatar_url'])
+            ->where('moderation_status', 'published')
             ->latest();
 
         if ($type && $type !== 'all') {
@@ -368,6 +370,7 @@ class AlumniNetworkController extends Controller
         $profile = AlumniNetworkService::syncProfileFromSession();
         $category = $request->string('category')->trim()->value();
         $query = ImpactPost::with('author:id,name,alumni_number,avatar_url')
+            ->where('moderation_status', 'published')
             ->whereIn('post_type', ['article', 'research', 'project'])
             ->latest();
 
@@ -380,26 +383,67 @@ class AlumniNetworkController extends Controller
         return view('network.knowledge', compact('profile', 'articles', 'category'));
     }
 
-    public function adminVerification()
+    public function adminVerification(Request $request)
     {
         $user = Session::get('user', []);
-        abort_unless(in_array($user['role'] ?? 'student', ['super_admin', 'admin_program'], true), 403);
+        $role = $user['role'] ?? 'student';
+        abort_unless(in_array($role, ['super_admin', 'admin_program'], true), 403);
+
+        $isSuperAdmin = $role === 'super_admin';
+        $activeTab = $request->string('tab')->trim()->value() ?: ($isSuperAdmin ? 'overview' : 'reports');
+        if (!$isSuperAdmin && $activeTab === 'overview') {
+            $activeTab = 'reports';
+        }
 
         $profile = AlumniNetworkService::syncProfileFromSession();
         $pendingReports = ImpactReport::with('author:id,name,email,alumni_number')
             ->orderByRaw("CASE WHEN verification_status = 'pending' THEN 0 ELSE 1 END")
             ->latest()
-            ->paginate(15);
+            ->paginate(12);
+
+        $recentPosts = ImpactPost::with('author:id,name,email,alumni_number')
+            ->latest()
+            ->take(20)
+            ->get();
+
+        $alumniActivity = AlumniProfile::withCount(['posts', 'impactReports', 'warnings'])
+            ->orderByDesc('impact_score')
+            ->take(25)
+            ->get();
+
+        $recentWarnings = AlumniWarning::with('alumni:id,name,email,alumni_number')
+            ->latest()
+            ->take(15)
+            ->get();
+
+        $provinceBreakdown = AlumniProfile::whereNotNull('province')
+            ->where('province', '!=', '')
+            ->selectRaw('province, count(*) as total')
+            ->groupBy('province')
+            ->orderByDesc('total')
+            ->get();
 
         $institutionalStats = [
             'total_alumni' => AlumniProfile::where('membership_status', 'verified_alumni')->count(),
             'pending_reports' => ImpactReport::where('verification_status', 'pending')->count(),
             'verified_reports' => ImpactReport::where('verification_status', 'verified')->count(),
+            'taken_down_posts' => ImpactPost::where('moderation_status', 'taken_down')->count(),
+            'total_warnings' => AlumniWarning::count(),
             'total_opportunities' => AlumniOpportunity::where('status', 'open')->count(),
             'total_posts' => ImpactPost::count(),
         ];
 
-        return view('network.admin-verification', compact('profile', 'pendingReports', 'institutionalStats'));
+        return view('network.admin-verification', compact(
+            'profile',
+            'isSuperAdmin',
+            'activeTab',
+            'pendingReports',
+            'recentPosts',
+            'alumniActivity',
+            'recentWarnings',
+            'provinceBreakdown',
+            'institutionalStats'
+        ));
     }
 
     public function verifyReport(Request $request, ImpactReport $report)
@@ -419,5 +463,62 @@ class AlumniNetworkController extends Controller
         }
 
         return back()->with('success', 'Laporan dampak "' . $report->title . '" diperbarui menjadi ' . strtoupper($status) . '.');
+    }
+
+    public function moderatePost(Request $request, ImpactPost $post)
+    {
+        $user = Session::get('user', []);
+        abort_unless(in_array($user['role'] ?? 'student', ['super_admin', 'admin_program'], true), 403);
+
+        $action = $request->input('action') === 'restore' ? 'published' : 'taken_down';
+        $reason = trim((string) $request->input('reason', ''));
+
+        $post->update([
+            'moderation_status' => $action,
+            'moderation_reason' => $action === 'taken_down' ? ($reason ?: 'Melanggar pedoman komunitas alumni.') : null,
+            'moderated_by' => $user['name'] ?? 'Admin',
+            'moderated_at' => now(),
+        ]);
+
+        $label = $action === 'taken_down' ? 'diturunkan (takedown)' : 'dipulihkan';
+        return back()->with('success', "Postingan berhasil {$label}.");
+    }
+
+    public function warnAlumni(Request $request, AlumniProfile $alumni)
+    {
+        $user = Session::get('user', []);
+        $role = $user['role'] ?? 'student';
+        abort_unless(in_array($role, ['super_admin', 'admin_program'], true), 403);
+
+        $validated = $request->validate([
+            'severity' => ['required', 'in:ringan,sedang,berat'],
+            'reason' => ['required', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        AlumniWarning::create([
+            'alumni_profile_id' => $alumni->id,
+            'issued_by_name' => $user['name'] ?? 'Admin Program',
+            'issued_by_role' => $role,
+            'severity' => $validated['severity'],
+            'reason' => $validated['reason'],
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        return back()->with('success', 'Teguran resmi (' . strtoupper($validated['severity']) . ') berhasil dikirim ke ' . $alumni->name . '.');
+    }
+
+    public function updateMembershipStatus(Request $request, AlumniProfile $alumni)
+    {
+        $user = Session::get('user', []);
+        abort_unless(($user['role'] ?? 'student') === 'super_admin', 403, 'Hanya Super Admin yang dapat mengubah status keanggotaan alumni.');
+
+        $validated = $request->validate([
+            'membership_status' => ['required', 'in:verified_alumni,under_review,alumni_inactive,suspended'],
+        ]);
+
+        $alumni->update(['membership_status' => $validated['membership_status']]);
+
+        return back()->with('success', 'Status keanggotaan ' . $alumni->name . ' diubah menjadi ' . strtoupper(str_replace('_', ' ', $validated['membership_status'])) . '.');
     }
 }

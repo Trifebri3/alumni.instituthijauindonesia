@@ -137,7 +137,7 @@ class AuthController extends Controller
                     'avatar' => $me['avatar'] ?? ($currentUser['avatar'] ?? null),
                     'role' => $me['role'] ?? ($currentUser['role'] ?? 'student'),
                     'roles' => $me['roles'] ?? ($currentUser['roles'] ?? []),
-                    'managed_program_ids' => $currentUser['managed_program_ids'] ?? [],
+                    'managed_program_ids' => $me['managed_program_ids'] ?? ($currentUser['managed_program_ids'] ?? []),
                 ]);
                 Session::put('alumni_profile', $me['alumni_profile'] ?? null);
                 Session::put('is_verified_alumni_flag', (bool) ($me['is_verified_alumni'] ?? false));

@@ -56,4 +56,9 @@ class AlumniProfile extends Model
     {
         return $this->belongsToMany(AlumniChapter::class, 'alumni_chapter_members')->withPivot('role')->withTimestamps();
     }
+
+    public function warnings(): HasMany
+    {
+        return $this->hasMany(AlumniWarning::class)->latest();
+    }
 }

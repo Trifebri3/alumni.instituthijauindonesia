@@ -87,7 +87,7 @@
                     <div class="pt-2 mt-2 border-t border-slate-100">
                         <a href="{{ route('network.admin') }}"
                            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition {{ request()->routeIs('network.admin') ? 'bg-slate-900 text-white' : 'bg-amber-50 text-amber-900 hover:bg-amber-100' }}">
-                            <span>Verifikasi Impact (Admin)</span>
+                            <span>{{ $role === 'super_admin' ? 'Management Platform (Super Admin)' : 'Moderasi & ACC (Admin Program)' }}</span>
                         </a>
                     </div>
                 @endif
