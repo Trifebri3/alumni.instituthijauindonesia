@@ -156,11 +156,14 @@ class AlumniNetworkService
 
         $items = $response->json('data', []);
         $synced = 0;
+        $syncedEmails = [];
 
         foreach ($items as $item) {
             if (empty($item['email']) || in_array($item['role'] ?? 'student', ['super_admin', 'admin_program'], true)) {
                 continue;
             }
+
+            $syncedEmails[] = $item['email'];
 
             $profile = AlumniProfile::firstOrNew(['email' => $item['email']]);
             $profile->master_user_id = $item['master_user_id'] ?? $profile->master_user_id;
@@ -197,10 +200,26 @@ class AlumniNetworkService
             $synced++;
         }
 
+        $demoted = 0;
+        if (! empty($syncedEmails)) {
+            $demoted = AlumniProfile::where('membership_status', 'verified_alumni')
+                ->whereNotIn('email', $syncedEmails)
+                ->where('email', 'not like', '%@demo-alumni.ihi.or.id')
+                ->where(function ($q) {
+                    $q->whereNull('role')->orWhereNotIn('role', ['super_admin', 'admin_program']);
+                })
+                ->update([
+                    'membership_status' => 'registered',
+                    'is_public_portfolio' => false,
+                    'is_featured' => false,
+                ]);
+        }
+
         return [
             'success' => true,
             'synced' => $synced,
-            'message' => "Berhasil menyinkronkan {$synced} akun alumni terverifikasi dari Portal Program.",
+            'demoted' => $demoted,
+            'message' => "Berhasil menyinkronkan {$synced} akun alumni terverifikasi dari Portal Program" . ($demoted > 0 ? " ({$demoted} akun non-alumni dibersihkan)." : '.'),
         ];
     }
 }

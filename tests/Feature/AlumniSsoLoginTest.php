@@ -397,8 +397,18 @@ class AlumniSsoLoginTest extends TestCase
             'last_synced_at' => now()->timestamp,
         ]);
 
+        \App\Models\AlumniProfile::create([
+            'master_user_id' => 999,
+            'name' => 'Peserta Bukan Alumni',
+            'email' => 'peserta.only@example.com',
+            'role' => 'student',
+            'membership_status' => 'verified_alumni',
+            'is_public_portfolio' => true,
+        ]);
+
         $this->post(route('network.admin.alumni.sync'))->assertRedirect();
         $this->assertDatabaseHas('alumni_profiles', ['email' => 'budi.alumni@example.com', 'city' => 'Surabaya', 'membership_status' => 'verified_alumni']);
         $this->assertDatabaseHas('alumni_profiles', ['email' => 'rina.alumni@example.com', 'province' => 'Bali', 'membership_status' => 'verified_alumni']);
+        $this->assertDatabaseHas('alumni_profiles', ['email' => 'peserta.only@example.com', 'membership_status' => 'registered', 'is_public_portfolio' => 0]);
     }
 }
