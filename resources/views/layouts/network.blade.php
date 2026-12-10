@@ -27,7 +27,7 @@
     <header class="bg-white/95 backdrop-blur border-b border-emerald-100 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 min-w-0">
-                <img src="https://program.instituthijauindonesia.or.id/images/logo.webp" alt="Logo IHI" class="h-8 sm:h-9 w-auto object-contain shrink-0">
+                <img src="{{ asset('logo.webp') }}" alt="Logo IHI" class="h-8 sm:h-9 w-auto object-contain shrink-0">
                 <div class="min-w-0">
                     <div class="text-xs sm:text-sm font-black text-slate-900 leading-none whitespace-nowrap">ALUMNI <span class="text-emerald-700">IMPACT NETWORK</span></div>
                     <div class="hidden sm:block text-[10px] font-bold text-emerald-700/80 tracking-wide mt-0.5 truncate">Connected by Learning, United by Impact</div>

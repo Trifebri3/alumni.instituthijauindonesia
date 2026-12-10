@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Alumni Impact Gallery — Institut Hijau Indonesia')</title>
     <meta name="description" content="@yield('meta_description', 'Etalase Digital Alumni Institut Hijau Indonesia. Showcasing People, Celebrating Achievements, Inspiring Impact.')">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-ihi.png') }}">
+    <link rel="icon" type="image/webp" href="{{ asset('logo.webp') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,9 +60,7 @@
             <div class="flex items-center justify-between h-18 py-3.5">
                 {{-- Brand --}}
                 <a href="{{ route('public.home') }}" class="flex items-center gap-3 group">
-                    <div class="w-10 h-10 rounded-xl bg-forest-800 flex items-center justify-center text-white font-bold tracking-tight shadow-sm group-hover:bg-forest-700 transition">
-                        IHI
-                    </div>
+                    <img src="{{ asset('logo.webp') }}" alt="Logo Institut Hijau Indonesia" class="h-10 w-auto object-contain shrink-0">
                     <div class="leading-tight">
                         <span class="block text-[11px] font-bold uppercase tracking-[0.18em] text-sage-600">Institut Hijau Indonesia</span>
                         <span class="block text-base font-extrabold tracking-tight text-forest-900">Alumni Impact Gallery</span>
@@ -154,8 +152,8 @@
             <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
                 <div class="md:col-span-2">
                     <div class="flex items-center gap-3 mb-4">
-                        <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white font-bold">
-                            IHI
+                        <div class="bg-white rounded-xl p-1.5 shadow-sm shrink-0">
+                            <img src="{{ asset('logo.webp') }}" alt="Logo Institut Hijau Indonesia" class="h-8 w-auto object-contain">
                         </div>
                         <div>
                             <div class="text-xs uppercase tracking-[0.18em] text-forest-200 font-bold">Institut Hijau Indonesia</div>
