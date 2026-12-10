@@ -109,8 +109,8 @@
                             <span class="hidden xl:inline">Masuk dengan Google</span>
                             <span class="xl:hidden">Google</span>
                         </a>
-                        <a href="{{ route('login') }}" class="inline-flex items-center px-3.5 py-2 rounded-xl bg-forest-800 text-white text-xs font-semibold hover:bg-forest-700 transition shadow-sm">
-                            Portal Alumni
+                        <a href="{{ rtrim(config('services.master.web_url', 'https://program.instituthijauindonesia.or.id'), '/') }}/sso/alumni" class="inline-flex items-center px-3.5 py-2 rounded-xl bg-forest-800 text-white text-xs font-semibold hover:bg-forest-700 transition shadow-sm">
+                            Portal Program
                         </a>
                     @endif
 
