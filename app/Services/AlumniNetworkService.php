@@ -24,7 +24,7 @@ class AlumniNetworkService
             return true;
         }
 
-        if (!empty(Session::get('alumni_programs')) || !empty(Session::get('alumni_certificates')) || !empty(Session::get('my_programs'))) {
+        if (!empty(Session::get('alumni_programs')) || !empty(Session::get('alumni_certificates'))) {
             return true;
         }
 
