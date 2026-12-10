@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (!Schema::hasTable('alumni_profiles')) {
         Schema::create('alumni_profiles', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('master_user_id')->nullable()->index();
@@ -34,7 +35,9 @@ return new class extends Migration
             $table->timestamp('last_active_at')->nullable();
             $table->timestamps();
         });
+        }
 
+        if (!Schema::hasTable('impact_posts')) {
         Schema::create('impact_posts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('alumni_profile_id')->constrained('alumni_profiles')->cascadeOnDelete();
@@ -51,7 +54,9 @@ return new class extends Migration
             $table->boolean('shared_to_forum')->default(false);
             $table->timestamps();
         });
+        }
 
+        if (!Schema::hasTable('impact_post_comments')) {
         Schema::create('impact_post_comments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('impact_post_id')->constrained('impact_posts')->cascadeOnDelete();
@@ -59,23 +64,29 @@ return new class extends Migration
             $table->text('body');
             $table->timestamps();
         });
+        }
 
+        if (!Schema::hasTable('impact_post_likes')) {
         Schema::create('impact_post_likes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('impact_post_id')->constrained('impact_posts')->cascadeOnDelete();
             $table->foreignId('alumni_profile_id')->constrained('alumni_profiles')->cascadeOnDelete();
             $table->timestamps();
-            $table->unique(['impact_post_id', 'alumni_profile_id']);
+            $table->unique(['impact_post_id', 'alumni_profile_id'], 'post_like_unique');
         });
+        }
 
+        if (!Schema::hasTable('alumni_follows')) {
         Schema::create('alumni_follows', function (Blueprint $table) {
             $table->id();
             $table->foreignId('follower_id')->constrained('alumni_profiles')->cascadeOnDelete();
             $table->foreignId('following_id')->constrained('alumni_profiles')->cascadeOnDelete();
             $table->timestamps();
-            $table->unique(['follower_id', 'following_id']);
+            $table->unique(['follower_id', 'following_id'], 'alumni_follow_unique');
         });
+        }
 
+        if (!Schema::hasTable('impact_reports')) {
         Schema::create('impact_reports', function (Blueprint $table) {
             $table->id();
             $table->foreignId('alumni_profile_id')->constrained('alumni_profiles')->cascadeOnDelete();
@@ -98,7 +109,9 @@ return new class extends Migration
             $table->timestamp('verified_at')->nullable();
             $table->timestamps();
         });
+        }
 
+        if (!Schema::hasTable('alumni_opportunities')) {
         Schema::create('alumni_opportunities', function (Blueprint $table) {
             $table->id();
             $table->foreignId('alumni_profile_id')->constrained('alumni_profiles')->cascadeOnDelete();
@@ -112,7 +125,9 @@ return new class extends Migration
             $table->string('status', 20)->default('open')->index();
             $table->timestamps();
         });
+        }
 
+        if (!Schema::hasTable('alumni_chapters')) {
         Schema::create('alumni_chapters', function (Blueprint $table) {
             $table->id();
             $table->string('slug')->unique();
@@ -123,15 +138,18 @@ return new class extends Migration
             $table->string('coordinator_name')->nullable();
             $table->timestamps();
         });
+        }
 
+        if (!Schema::hasTable('alumni_chapter_members')) {
         Schema::create('alumni_chapter_members', function (Blueprint $table) {
             $table->id();
             $table->foreignId('alumni_chapter_id')->constrained('alumni_chapters')->cascadeOnDelete();
             $table->foreignId('alumni_profile_id')->constrained('alumni_profiles')->cascadeOnDelete();
             $table->string('role', 30)->default('member');
             $table->timestamps();
-            $table->unique(['alumni_chapter_id', 'alumni_profile_id']);
+            $table->unique(['alumni_chapter_id', 'alumni_profile_id'], 'chapter_member_unique');
         });
+        }
     }
 
     public function down(): void
