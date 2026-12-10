@@ -17,10 +17,21 @@ return [
     'master' => [
         'api_url' => rtrim(env('MASTER_API_URL', 'https://program.instituthijauindonesia.or.id/api'), '/'),
         'web_url' => rtrim(env('MASTER_WEB_URL', preg_replace('#/api/?$#', '', env('MASTER_API_URL', 'https://program.instituthijauindonesia.or.id'))), '/'),
+        'api_key' => env('LMS_API_KEY'),
+        'alumni_client_key' => env('ALUMNI_CLIENT_KEY'),
     ],
 
     'lms' => [
         'url' => rtrim(env('LMS_URL', 'https://e-learning.instituthijauindonesia.or.id'), '/'),
+    ],
+
+    'forum' => [
+        'url' => rtrim(env('FORUM_URL', 'https://forum.instituthijauindonesia.or.id'), '/'),
+    ],
+
+    'care' => [
+        'url' => rtrim(env('CARE_URL', 'https://care.instituthijauindonesia.or.id'), '/'),
+        'client_key' => env('CARE_CLIENT_KEY', 'ihi-care-integration-key'),
     ],
 
     'postmark' => [
