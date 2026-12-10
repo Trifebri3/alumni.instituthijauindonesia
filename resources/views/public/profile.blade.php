@@ -24,7 +24,7 @@
                 <div class="flex-1 min-w-0">
                     <div class="flex flex-wrap items-center gap-2 mb-2">
                         <span class="px-3 py-1 rounded-full bg-white/15 text-forest-100 text-[11px] font-bold uppercase tracking-wider">
-                            Verified Alumni &bull; {{ $alumni->alumni_number ?: 'IHI' }}
+                            Verified Alumni IHI
                         </span>
                         @if($alumni->is_featured)
                             <span class="px-3 py-1 rounded-full bg-gold-500 text-white text-[11px] font-bold uppercase tracking-wider">
@@ -89,9 +89,14 @@
                             @foreach($programs as $prog)
                                 <div class="p-3 rounded-xl bg-forest-50 border border-forest-100">
                                     <div class="text-sm font-bold text-forest-900">{{ $prog['program_name'] ?? 'Program IHI' }}</div>
-                                    @if(!empty($prog['batch']))
-                                        <div class="text-xs text-forest-700">Angkatan {{ $prog['batch'] }}</div>
-                                    @endif
+                                    <div class="flex flex-wrap items-center gap-2 mt-1">
+                                        @if(!empty($prog['nomor_induk']))
+                                            <span class="px-2 py-0.5 rounded bg-white border border-forest-200 font-mono text-[11px] font-bold text-forest-800">NIP: {{ $prog['nomor_induk'] }}</span>
+                                        @endif
+                                        @if(!empty($prog['batch']))
+                                            <span class="text-xs text-forest-700">Angkatan {{ $prog['batch'] }}</span>
+                                        @endif
+                                    </div>
                                 </div>
                             @endforeach
                             @foreach($emblems as $emblem)

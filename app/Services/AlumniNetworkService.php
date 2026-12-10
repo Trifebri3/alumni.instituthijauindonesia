@@ -179,11 +179,10 @@ class AlumniNetworkService
             if (! in_array($profile->membership_status, ['suspended', 'alumni_inactive'], true)) {
                 $profile->membership_status = 'verified_alumni';
             }
-            if (! empty($item['alumni_number'])) {
+            if (! empty($item['nomor_induk_list']) && is_array($item['nomor_induk_list'])) {
+                $profile->alumni_number = implode(', ', $item['nomor_induk_list']);
+            } elseif (! empty($item['alumni_number'])) {
                 $profile->alumni_number = $item['alumni_number'];
-            } elseif (empty($profile->alumni_number)) {
-                $nextNum = (AlumniProfile::max('id') ?? 0) + 1;
-                $profile->alumni_number = sprintf('IHI-%s-%04d', now()->format('Y'), $nextNum);
             }
             $profile->bio = $profile->bio ?: ($item['bio'] ?? null);
             $profile->province = $profile->province ?: ($item['province'] ?? null);
