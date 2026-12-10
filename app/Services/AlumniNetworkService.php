@@ -47,6 +47,15 @@ class AlumniNetworkService
         $profile = AlumniProfile::firstOrNew(['email' => $user['email']]);
         $profile->master_user_id = $user['id'] ?? $profile->master_user_id;
         $profile->name = $user['name'] ?? ($profile->name ?: 'Alumni IHI');
+        if (empty($profile->slug)) {
+            $baseSlug = \Illuminate\Support\Str::slug($profile->name) ?: 'alumni';
+            $slug = $baseSlug;
+            $i = 2;
+            while (AlumniProfile::where('slug', $slug)->where('id', '!=', $profile->id ?? 0)->exists()) {
+                $slug = $baseSlug . '-' . $i++;
+            }
+            $profile->slug = $slug;
+        }
         $profile->avatar_url = $user['avatar'] ?? ($alumniProfileData['photo_url'] ?? $profile->avatar_url);
         $profile->role = $user['role'] ?? ($profile->role ?: 'student');
         $profile->membership_status = self::isVerifiedAlumniFromSession() ? 'verified_alumni' : 'registered';

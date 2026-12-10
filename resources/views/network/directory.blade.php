@@ -28,7 +28,7 @@
                 <div class="flex items-center gap-3">
                     <img src="{{ $item->avatar_url ?: 'https://ui-avatars.com/api/?name=' . urlencode($item->name) . '&background=d1fae5&color=065f46' }}" class="w-12 h-12 rounded-2xl object-cover border border-emerald-100">
                     <div class="min-w-0">
-                        <a href="{{ route('network.portfolio', $item) }}" class="text-sm font-black text-slate-900 hover:text-emerald-700 truncate block">{{ $item->name }}</a>
+                        <a href="{{ route('public.profile', $item->slug ?: $item->id) }}" class="text-sm font-black text-slate-900 hover:text-emerald-700 truncate block">{{ $item->name }}</a>
                         <div class="text-[11px] font-bold text-emerald-700">{{ $item->alumni_number }}</div>
                     </div>
                 </div>
@@ -44,7 +44,7 @@
             </div>
 
             <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-                <a href="{{ route('network.portfolio', $item) }}" class="font-extrabold text-emerald-700 hover:underline">Portofolio &rarr;</a>
+                <a href="{{ route('public.profile', $item->slug ?: $item->id) }}" class="font-extrabold text-emerald-700 hover:underline">Portofolio &rarr;</a>
                 @if($profile && $profile->id !== $item->id)
                     <form action="{{ route('network.follow', $item) }}" method="POST">
                         @csrf

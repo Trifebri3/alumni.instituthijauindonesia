@@ -1,4 +1,4 @@
-@extends('layouts.network')
+@extends(session()->has('user') ? 'layouts.network' : 'layouts.public-gallery')
 
 @section('title', 'Indonesia Alumni Impact Map — Alumni Impact Network')
 
@@ -7,6 +7,9 @@
 @endpush
 
 @section('content')
+@if(!session()->has('user'))
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+@endif
 <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white rounded-3xl p-6 space-y-4 shadow-lg">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -14,9 +17,15 @@
             <h1 class="text-xl sm:text-2xl font-black mt-1">INDONESIA ALUMNI IMPACT MAP</h1>
             <p class="text-xs text-emerald-100/80">Peta interaktif aktivitas, proyek lingkungan, riset, dan kontribusi nyata alumni di seluruh Indonesia.</p>
         </div>
+        @if(session()->has('user'))
         <button type="button" onclick="document.getElementById('impact-report-form').classList.toggle('hidden')" class="px-4 py-2.5 rounded-xl bg-white text-emerald-950 font-extrabold text-xs cursor-pointer hover:bg-emerald-50 shrink-0 transition">
             + Laporkan Dampak Kegiatan
         </button>
+        @else
+        <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-xl bg-white text-emerald-950 font-extrabold text-xs hover:bg-emerald-50 shrink-0 transition">
+            Masuk untuk Lapor Dampak &rarr;
+        </a>
+        @endif
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
@@ -99,6 +108,9 @@
         <div class="md:col-span-2 bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-400">Belum ada titik aktivitas terverifikasi pada filter ini.</div>
     @endforelse
 </div>
+@if(!session()->has('user'))
+</div>
+@endif
 @endsection
 
 @push('scripts')

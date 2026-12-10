@@ -2,13 +2,23 @@
 
 use App\Http\Controllers\AlumniNetworkController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PublicGalleryController;
 use App\Http\Middleware\CheckAlumniSession;
 use App\Http\Middleware\EnsureVerifiedAlumni;
 use Illuminate\Support\Facades\Route;
 
-// Route Public & Autentikasi SSO (Wajib akun Portal Program)
-Route::get('/', [AuthController::class, 'showLoginForm'])->name('login');
-Route::get('/login', [AuthController::class, 'showLoginForm']);
+// Public Alumni Impact Gallery (No login required)
+Route::get('/', [PublicGalleryController::class, 'home'])->name('public.home');
+Route::get('/explore', [PublicGalleryController::class, 'explore'])->name('public.explore');
+Route::get('/stories', [PublicGalleryController::class, 'collection'])->defaults('section', 'stories')->name('public.stories');
+Route::get('/activities', [PublicGalleryController::class, 'collection'])->defaults('section', 'activities')->name('public.activities');
+Route::get('/achievements', [PublicGalleryController::class, 'collection'])->defaults('section', 'achievements')->name('public.achievements');
+Route::get('/projects', [PublicGalleryController::class, 'collection'])->defaults('section', 'projects')->name('public.projects');
+Route::get('/showcase/{post}', [PublicGalleryController::class, 'showPost'])->name('public.post.show');
+Route::get('/impact-map', [AlumniNetworkController::class, 'impactMap'])->name('network.impact-map');
+
+// Autentikasi SSO (Wajib akun Portal Program)
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'processLogin'])->name('login.process');
 Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('login.google');
 Route::get('/sso/callback', [AuthController::class, 'ssoCallback'])->name('sso.callback');
@@ -31,13 +41,11 @@ Route::middleware([CheckAlumniSession::class, EnsureVerifiedAlumni::class])->gro
     Route::post('/feed/{post}/like', [AlumniNetworkController::class, 'toggleLike'])->name('network.feed.like');
     Route::post('/feed/{post}/comment', [AlumniNetworkController::class, 'storeComment'])->name('network.feed.comment');
 
-    // Interactive National Impact Map
-    Route::get('/impact-map', [AlumniNetworkController::class, 'impactMap'])->name('network.impact-map');
+    // Interactive National Impact Map (Submit laporan tetap wajib login alumni terverifikasi)
     Route::post('/impact-map/report', [AlumniNetworkController::class, 'storeImpactReport'])->name('network.impact-map.store');
 
-    // Alumni Directory & Public Portfolio & Follow
+    // Alumni Directory & Follow
     Route::get('/directory', [AlumniNetworkController::class, 'directory'])->name('network.directory');
-    Route::get('/alumni/{alumni}', [AlumniNetworkController::class, 'showPortfolio'])->name('network.portfolio');
     Route::post('/alumni/{alumni}/follow', [AlumniNetworkController::class, 'toggleFollow'])->name('network.follow');
 
     // Collaboration & Opportunity Center
@@ -57,4 +65,9 @@ Route::middleware([CheckAlumniSession::class, EnsureVerifiedAlumni::class])->gro
     Route::post('/admin/posts/{post}/moderate', [AlumniNetworkController::class, 'moderatePost'])->name('network.admin.post.moderate');
     Route::post('/admin/alumni/{alumni}/warn', [AlumniNetworkController::class, 'warnAlumni'])->name('network.admin.alumni.warn');
     Route::post('/admin/alumni/{alumni}/status', [AlumniNetworkController::class, 'updateMembershipStatus'])->name('network.admin.alumni.status');
+    Route::post('/admin/alumni/{alumni}/featured', [AlumniNetworkController::class, 'toggleFeaturedAlumni'])->name('network.admin.alumni.featured');
+    Route::post('/admin/posts/{post}/featured', [AlumniNetworkController::class, 'toggleFeaturedPost'])->name('network.admin.post.featured');
 });
+
+// Public Alumni Portfolio (slug or numeric ID, placed after protected /alumni/{alumni}/follow)
+Route::get('/alumni/{slug}', [PublicGalleryController::class, 'profile'])->name('public.profile');

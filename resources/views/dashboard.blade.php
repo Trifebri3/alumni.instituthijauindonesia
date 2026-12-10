@@ -76,7 +76,7 @@
                 <strong>{{ $profile?->city ? $profile->city . ', ' . $profile->province : 'Indonesia' }}</strong>
             </div>
             @if($profile)
-                <a href="{{ route('network.portfolio', $profile->id) }}" class="px-3 py-1.5 rounded-xl bg-white text-emerald-950 font-extrabold text-[10px] hover:bg-emerald-50 transition">
+                <a href="{{ route('public.profile', $profile->slug ?: $profile->id) }}" class="px-3 py-1.5 rounded-xl bg-white text-emerald-950 font-extrabold text-[10px] hover:bg-emerald-50 transition">
                     Lihat Portofolio Publik &rarr;
                 </a>
             @endif

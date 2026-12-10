@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ImpactPost extends Model
 {
     protected $fillable = [
-        'alumni_profile_id', 'post_type', 'title', 'content', 'category',
-        'cover_image_url', 'hashtags_json', 'likes_count', 'comments_count',
+        'alumni_profile_id', 'post_type', 'title', 'content', 'category', 'location',
+        'cover_image_url', 'external_url', 'hashtags_json', 'likes_count', 'comments_count',
         'reposts_count', 'is_featured', 'shared_to_forum',
         'moderation_status', 'moderation_reason', 'moderated_by', 'moderated_at',
     ];

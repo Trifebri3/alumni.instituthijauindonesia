@@ -521,4 +521,24 @@ class AlumniNetworkController extends Controller
 
         return back()->with('success', 'Status keanggotaan ' . $alumni->name . ' diubah menjadi ' . strtoupper(str_replace('_', ' ', $validated['membership_status'])) . '.');
     }
+
+    public function toggleFeaturedAlumni(AlumniProfile $alumni)
+    {
+        $user = Session::get('user', []);
+        abort_unless(in_array($user['role'] ?? 'student', ['super_admin', 'admin_program'], true), 403);
+
+        $alumni->update(['is_featured' => ! $alumni->is_featured]);
+
+        return back()->with('success', $alumni->name . ($alumni->is_featured ? ' ditampilkan di Featured Alumni.' : ' dihapus dari Featured Alumni.'));
+    }
+
+    public function toggleFeaturedPost(ImpactPost $post)
+    {
+        $user = Session::get('user', []);
+        abort_unless(in_array($user['role'] ?? 'student', ['super_admin', 'admin_program'], true), 403);
+
+        $post->update(['is_featured' => ! $post->is_featured]);
+
+        return back()->with('success', 'Status Featured Story berhasil diperbarui.');
+    }
 }

@@ -9,11 +9,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class AlumniProfile extends Model
 {
     protected $fillable = [
-        'master_user_id', 'email', 'name', 'alumni_number', 'avatar_url',
+        'master_user_id', 'email', 'name', 'slug', 'alumni_number', 'avatar_url',
         'role', 'membership_status', 'headline', 'bio', 'province', 'city',
         'profession', 'organization', 'programs_json', 'skills_json',
         'education_json', 'experience_json', 'emblems_json',
-        'is_public_portfolio', 'show_forum_activity', 'impact_score', 'last_active_at',
+        'is_public_portfolio', 'is_featured', 'show_forum_activity', 'impact_score', 'last_active_at',
     ];
 
     protected $casts = [
@@ -23,6 +23,7 @@ class AlumniProfile extends Model
         'experience_json' => 'array',
         'emblems_json' => 'array',
         'is_public_portfolio' => 'boolean',
+        'is_featured' => 'boolean',
         'show_forum_activity' => 'boolean',
         'last_active_at' => 'datetime',
     ];

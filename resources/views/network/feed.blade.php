@@ -49,7 +49,7 @@
                 <div class="flex items-center gap-3">
                     <img src="{{ $post->author?->avatar_url ?: 'https://ui-avatars.com/api/?name=' . urlencode($post->author?->name ?? 'A') . '&background=d1fae5&color=065f46' }}" class="w-10 h-10 rounded-full object-cover border border-emerald-100">
                     <div>
-                        <a href="{{ route('network.portfolio', $post->author?->id ?? 1) }}" class="text-sm font-black text-slate-900 hover:text-emerald-700">{{ $post->author?->name }}</a>
+                        <a href="{{ route('public.profile', $post->author?->slug ?: ($post->author?->id ?? 1)) }}" class="text-sm font-black text-slate-900 hover:text-emerald-700">{{ $post->author?->name }}</a>
                         <div class="text-[11px] text-slate-400">{{ $post->author?->alumni_number }} &bull; {{ $post->created_at->diffForHumans() }}</div>
                     </div>
                 </div>

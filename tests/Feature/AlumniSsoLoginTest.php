@@ -217,7 +217,7 @@ class AlumniSsoLoginTest extends TestCase
             ->assertSee('Akses Dashboard Diblokir Sementara');
 
         $this->get(route('network.feed'))->assertStatus(403);
-        $this->get(route('network.impact-map'))->assertStatus(403);
+        $this->post(route('network.impact-map.store'), ['title' => 'Test'])->assertStatus(403);
     }
 
     public function test_verified_alumni_can_use_feed_impact_map_directory_opportunities_and_chapters(): void
@@ -285,5 +285,64 @@ class AlumniSsoLoginTest extends TestCase
         $this->get(route('network.admin'))->assertOk()->assertSee('Management Platform (Super Admin)');
         $this->post(route('network.admin.alumni.status', $alumniProfile), ['membership_status' => 'under_review'])->assertRedirect();
         $this->assertDatabaseHas('alumni_profiles', ['id' => $alumniProfile->id, 'membership_status' => 'under_review']);
+    }
+
+    public function test_public_alumni_impact_gallery_pages_are_accessible_without_login(): void
+    {
+        $alumni = \App\Models\AlumniProfile::create([
+            'master_user_id' => 99,
+            'name' => 'Tri Febriansah',
+            'slug' => 'tri-febriansah',
+            'email' => 'tri@instituthijauindonesia.or.id',
+            'headline' => 'Environmental Technologist',
+            'city' => 'Bandung',
+            'province' => 'Jawa Barat',
+            'membership_status' => 'verified_alumni',
+            'is_featured' => true,
+            'alumni_number' => 'IHI-2026-0099',
+            'program_history' => [['program_name' => 'Green Leadership Indonesia', 'batch' => '2026']],
+            'skills' => ['AI', 'Sustainability'],
+        ]);
+
+        $story = \App\Models\ImpactPost::create([
+            'alumni_profile_id' => $alumni->id,
+            'post_type' => 'article',
+            'title' => 'Membangun Ekosistem Digital Hijau',
+            'content' => 'Cerita perjalanan membangun teknologi untuk lingkungan.',
+            'moderation_status' => 'published',
+            'is_featured' => true,
+            'published_at' => now(),
+        ]);
+
+        $achievement = \App\Models\ImpactPost::create([
+            'alumni_profile_id' => $alumni->id,
+            'post_type' => 'achievement',
+            'title' => 'National Green Innovation Award 2026',
+            'content' => 'Penghargaan inovasi teknologi lingkungan tingkat nasional.',
+            'moderation_status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        $project = \App\Models\ImpactPost::create([
+            'alumni_profile_id' => $alumni->id,
+            'post_type' => 'project',
+            'title' => 'Solar Smart Irrigation',
+            'content' => 'Sistem irigasi pintar bertenaga surya untuk petani lokal.',
+            'location' => 'Kabupaten Bandung, Jawa Barat',
+            'moderation_status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        $this->get('/')->assertOk()->assertSee('Tri Febriansah')->assertSee('Membangun Ekosistem Digital Hijau');
+        $this->get('/explore')->assertOk()->assertSee('Tri Febriansah');
+        $this->get('/stories')->assertOk()->assertSee('Membangun Ekosistem Digital Hijau');
+        $this->get('/activities')->assertOk();
+        $this->get('/achievements')->assertOk()->assertSee('National Green Innovation Award 2026');
+        $this->get('/projects')->assertOk()->assertSee('Solar Smart Irrigation');
+        $this->get('/impact-map')->assertOk()->assertSee('INDONESIA ALUMNI IMPACT MAP');
+        $this->get('/alumni/tri-febriansah')->assertOk()->assertSee('Environmental Technologist')->assertSee('Solar Smart Irrigation');
+        $this->get('/showcase/' . $story->id)->assertOk()->assertSee('Membangun Ekosistem Digital Hijau');
+        $this->get('/showcase/' . $achievement->id)->assertOk()->assertSee('National Green Innovation Award 2026');
+        $this->get('/showcase/' . $project->id)->assertOk()->assertSee('Solar Smart Irrigation');
     }
 }

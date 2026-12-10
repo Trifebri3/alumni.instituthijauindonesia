@@ -64,7 +64,7 @@
                         ['route' => 'dashboard', 'label' => 'Dashboard & Digital ID', 'active' => request()->routeIs('dashboard')],
                         ['route' => 'network.feed', 'label' => 'Home Feed & Artikel', 'active' => request()->routeIs('network.feed')],
                         ['route' => 'network.impact-map', 'label' => 'National Impact Map', 'active' => request()->routeIs('network.impact-map')],
-                        ['route' => 'network.directory', 'label' => 'Alumni Directory', 'active' => request()->routeIs('network.directory', 'network.portfolio')],
+                        ['route' => 'network.directory', 'label' => 'Alumni Directory', 'active' => request()->routeIs('network.directory', 'public.profile')],
                         ['route' => 'network.opportunities', 'label' => 'Opportunity Center', 'active' => request()->routeIs('network.opportunities')],
                         ['route' => 'network.chapters', 'label' => 'Regional Chapters', 'active' => request()->routeIs('network.chapters')],
                         ['route' => 'network.knowledge', 'label' => 'Knowledge Hub', 'active' => request()->routeIs('network.knowledge')],
