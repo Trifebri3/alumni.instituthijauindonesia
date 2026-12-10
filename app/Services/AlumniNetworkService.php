@@ -133,7 +133,7 @@ class AlumniNetworkService
         }
     }
 
-    public static function syncAllFromProgram(): array
+    public static function syncAllFromProgram(bool $fresh = false): array
     {
         $apiUrl = rtrim((string) config('services.master.api_url'), '/');
         $headers = array_filter([
@@ -201,18 +201,25 @@ class AlumniNetworkService
         }
 
         $demoted = 0;
-        if (! empty($syncedEmails)) {
-            $demoted = AlumniProfile::where('membership_status', 'verified_alumni')
-                ->whereNotIn('email', $syncedEmails)
-                ->where('email', 'not like', '%@demo-alumni.ihi.or.id')
+        if ($fresh) {
+            AlumniProfile::where('email', 'like', '%@demo-alumni.ihi.or.id')->delete();
+        }
+        if ($response->json('success') === true) {
+            $demoteQuery = AlumniProfile::where('membership_status', 'verified_alumni')
                 ->where(function ($q) {
                     $q->whereNull('role')->orWhereNotIn('role', ['super_admin', 'admin_program']);
-                })
-                ->update([
-                    'membership_status' => 'registered',
-                    'is_public_portfolio' => false,
-                    'is_featured' => false,
-                ]);
+                });
+            if (! $fresh) {
+                $demoteQuery->where('email', 'not like', '%@demo-alumni.ihi.or.id');
+            }
+            if (! empty($syncedEmails)) {
+                $demoteQuery->whereNotIn('email', $syncedEmails);
+            }
+            $demoted = $demoteQuery->update([
+                'membership_status' => 'registered',
+                'is_public_portfolio' => false,
+                'is_featured' => false,
+            ]);
         }
 
         return [
